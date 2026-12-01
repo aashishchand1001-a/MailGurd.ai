@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>MailGuard AI</title>
+    <link rel="stylesheet" href="/static/styles.css" />
+  </head>
+  <body>
+    <main class="shell">
+      <section class="hero">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">M</div>
+          <span>MailGuard AI</span>
+        </div>
+
+        <p class="eyebrow">EMAIL &amp; SMS SECURITY TOOL</p>
+        <h1>Check a message for spam.</h1>
+        <p class="subtitle">
+          Paste an email or SMS below. Each message type is checked with its
+          own model trained on matching examples.
+        </p>
+      </section>
+
+      <section class="card" aria-labelledby="checker-title">
+        <div class="card-heading">
+          <div>
+            <p class="eyebrow">MESSAGE CHECKER</p>
+            <h2 id="checker-title">Analyze email</h2>
+          </div>
+          <span id="status" class="status">Loading email model...</span>
+        </div>
+
+        <form id="prediction-form">
+          <label for="message-kind">Message type</label>
+          <select id="message-kind" name="kind">
+            <option value="email" selected>Email</option>
+            <option value="sms">SMS</option>
+          </select>
+          <div class="label-row">
+            <label id="message-label" for="message">Email text</label>
+            <button id="clear-button" class="text-button" type="button">
+              Clear
+            </button>
+          </div>
+          <textarea
+            id="message"
+            name="message"
+            maxlength="15000"
+            rows="7"
+            placeholder="Paste an email subject and body here..."
+            required
+          ></textarea>
+
+          <div class="actions">
+            <span id="character-count">0 / 15000</span>
+            <button id="submit-button" type="submit">Check email</button>
+          </div>
+        </form>
+
+        <div class="examples" aria-label="Example messages">
+          <span>Try an example</span>
+          <button
+            type="button"
+            class="example"
+            data-sms-message="Hey, are we still meeting at the library after class?"
+            data-email-message="Hi Alex, please review the meeting notes before our call tomorrow. Thanks, Sam."
+          >Normal example</button>
+          <button
+            type="button"
+            class="example"
+            data-sms-message="Congratulations! You won a $500 prize. Claim it now by sending your details."
+            data-email-message="Congratulations! You have been selected to earn $3,500 per week from home. Claim your reward now before this limited offer expires."
+          >Spam example</button>
+        </div>
+
+        <div id="result" class="result" role="status" aria-live="polite" hidden>
+          <div>
+            <p class="result-label">Prediction</p>
+            <strong id="result-value"></strong>
+            <p id="result-note" class="result-note"></p>
+          </div>
+          <div class="confidence">
+            <p class="result-label">Model score</p>
+            <strong id="confidence-value"></strong>
+            <div class="probability-track" aria-hidden="true">
+              <div id="probability-bar" class="probability-bar"></div>
+            </div>
+            <p class="probability-label">Spam probability</p>
+          </div>
+        </div>
+
+        <details class="model-details">
+          <summary>How the model works</summary>
+          <p>
+            TF-IDF converts words into numeric features. A Multinomial Naive
+            Bayes classifier predicts spam or normal text. Email and SMS use
+            separate models trained and evaluated on their own datasets.
+          </p>
+          <div class="model-stats">
+            <div><span>Model</span><strong id="model-name">Loading...</strong></div>
+            <div><span>Training messages</span><strong id="training-rows">—</strong></div>
+            <div><span>Test messages</span><strong id="test-rows">—</strong></div>
+            <div><span>Precision</span><strong id="precision-score">—</strong></div>
+            <div><span>Recall</span><strong id="recall-score">—</strong></div>
+            <div><span>F1 score</span><strong id="f1-score">—</strong></div>
+          </div>
+          <div class="confusion-matrix">
+            <h3>Confusion matrix</h3>
+            <p>Rows are the actual class; columns are the model prediction.</p>
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">Actual</th>
+                  <th scope="col">Predicted normal</th>
+                  <th scope="col">Predicted spam</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th scope="row">Normal</th>
+                  <td id="matrix-ham-ham">—</td>
+                  <td id="matrix-ham-spam">—</td>
+                </tr>
+                <tr>
+                  <th scope="row">Spam</th>
+                  <td id="matrix-spam-ham">—</td>
+                  <td id="matrix-spam-spam">—</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="model-caveat">
+            A model score is not a guarantee. Avoid sharing sensitive messages
+            and verify suspicious links or requests independently.
+          </p>
+        </details>
+      </section>
+
+      <p id="error" class="error" role="alert" hidden></p>
+    </main>
+
+    <script src="/static/app.js"></script>
+  </body>
+</html>
